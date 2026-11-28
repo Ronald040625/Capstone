@@ -2,22 +2,21 @@ $ErrorActionPreference = "Stop"
 $root = $PSScriptRoot
 $backendScript = Join-Path $root "backend\start.ps1"
 
-$flutterCommand = Get-Command flutter -ErrorAction SilentlyContinue
-if ($flutterCommand) {
-    $flutter = $flutterCommand.Source
+if ($env:CORESTREAM_FLUTTER) {
+    $flutter = $env:CORESTREAM_FLUTTER
 } else {
-    $userFlutter = Join-Path $env:USERPROFILE "flutter\bin\flutter.bat"
-    if (Test-Path $userFlutter) {
-        $flutter = $userFlutter
+    $flutterCommand = Get-Command flutter -CommandType Application -ErrorAction SilentlyContinue
+    if ($flutterCommand) {
+        $flutter = $flutterCommand.Source
     } else {
-        $flutter = Get-ChildItem (Join-Path $env:USERPROFILE ".codex\.chatgpt-projects\*\tools\flutter\bin\flutter.bat") -File -ErrorAction SilentlyContinue |
-            Select-Object -First 1 -ExpandProperty FullName
+        $flutter = Join-Path $env:USERPROFILE "flutter\bin\flutter.bat"
     }
 }
 
-if (-not $flutter) {
-    throw "No se encontro Flutter. Instalalo y vuelve a ejecutar este archivo."
+if (-not (Test-Path -LiteralPath $flutter -PathType Leaf)) {
+    throw "No se encontro Flutter. Agrega flutter\bin al PATH o indica flutter.bat en CORESTREAM_FLUTTER."
 }
+$flutter = (Resolve-Path -LiteralPath $flutter).Path
 
 Start-Process powershell -WindowStyle Normal -ArgumentList @(
     "-NoExit",

@@ -10,7 +10,9 @@ from sqlalchemy.orm import DeclarativeBase
 def _database_url() -> str:
     value = os.getenv("DATABASE_URL")
     if not value:
-        db_path = Path(__file__).resolve().parents[1] / "corestream.db"
+        data_dir = Path(__file__).resolve().parents[3] / "Base de datos"
+        data_dir.mkdir(exist_ok=True)
+        db_path = data_dir / "corestream.db"
         return f"sqlite+aiosqlite:///{db_path.as_posix()}"
     if value.startswith("postgres://"):
         value = value.replace("postgres://", "postgresql+asyncpg://", 1)

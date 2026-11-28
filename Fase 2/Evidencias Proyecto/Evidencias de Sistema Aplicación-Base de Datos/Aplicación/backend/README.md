@@ -14,9 +14,9 @@ powershell -ExecutionPolicy Bypass -File .\start.ps1
 La API queda disponible en `http://localhost:8000` y la documentación en
 `http://localhost:8000/docs`.
 
-La primera ejecución crea `corestream.db` y carga datos de demostración. El
-archivo se conserva al cerrar el servidor, por lo que los cambios no se pierden.
-Las tablas se crean automáticamente; no hay que ejecutar scripts SQL.
+La primera ejecución crea `Base de datos/corestream.db` en la carpeta hermana
+de `Aplicación` y carga datos de demostración. El archivo se conserva al cerrar
+el servidor. Las tablas se crean automáticamente.
 
 ## PostgreSQL
 
