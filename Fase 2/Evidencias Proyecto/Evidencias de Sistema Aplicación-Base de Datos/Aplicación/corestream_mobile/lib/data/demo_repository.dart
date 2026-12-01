@@ -550,13 +550,10 @@ class DemoRepository implements CoreStreamRepository {
     );
   }
 
-  SlaInfo _ticketSla(Ticket ticket) {
-    final minutes = switch (ticket.priority) {
-      TicketPriority.urgent => 240,
-      TicketPriority.high => 480,
-      TicketPriority.medium => 1440,
-      TicketPriority.low => 2880,
-    };
+  SlaInfo? _ticketSla(Ticket ticket) {
+    // Sin desarrollador asignado el tiempo SLA todavía no corre.
+    if (ticket.assigneeId == null) return null;
+    final minutes = ticketSlaMinutes(ticket.priority);
     final started = ticket.events.isEmpty
         ? DateTime.now()
         : ticket.events

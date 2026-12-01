@@ -14,6 +14,16 @@ enum TicketStatus { todo, inProgress, blocked, redirected, done }
 
 enum TicketPriority { low, medium, high, urgent }
 
+/// Tiempo objetivo (SLA) de un ticket según su prioridad, en minutos.
+/// Es el mismo que usa el backend. El tiempo corre desde que el ticket
+/// se entrega a un desarrollador.
+int ticketSlaMinutes(TicketPriority p) => switch (p) {
+      TicketPriority.urgent => 240,
+      TicketPriority.high => 480,
+      TicketPriority.medium => 1440,
+      TicketPriority.low => 2880,
+    };
+
 enum IncidentStatus {
   open,
   inProgress,

@@ -159,11 +159,26 @@ def _sla_target(item_type: str, policy_key: str) -> int:
     return SLA_TARGET_MINUTES[item_type].get(policy_key, 1440)
 
 
+def _ticket_sla_record(ticket: Ticket, started_at: datetime) -> SlaRecord:
+    """SLA de un ticket: el tiempo corre desde que se entrega a un desarrollador."""
+    minutes = _sla_target("TICKET", ticket.priority)
+    return SlaRecord(
+        id=f"TICKET:{ticket.id}",
+        item_type="TICKET",
+        item_id=ticket.id,
+        policy_key=ticket.priority,
+        target_minutes=minutes,
+        started_at=started_at,
+        due_at=started_at + timedelta(minutes=minutes),
+    )
+
+
 async def _ensure_sla_records(db: AsyncSession) -> None:
-    existing = {
-        record.id
+    records = {
+        record.id: record
         for record in (await db.scalars(select(SlaRecord))).all()
     }
+    existing = set(records)
     now = datetime.now(timezone.utc)
     tickets = (
         await db.scalars(select(Ticket).options(selectinload(Ticket.events)))
@@ -173,24 +188,22 @@ async def _ensure_sla_records(db: AsyncSession) -> None:
 
     for ticket in tickets:
         record_id = f"TICKET:{ticket.id}"
+        if ticket.assignee_id is None:
+            # Sin desarrollador asignado el tiempo SLA todavía no corre.
+            record = records.get(record_id)
+            if record is not None and record.escalated_at is None:
+                await db.delete(record)
+                created = True
+            continue
         if record_id in existing:
             continue
-        minutes = _sla_target("TICKET", ticket.priority)
+        # El tiempo empieza en la primera entrega a un desarrollador
+        # (evento ASSIGNED); si se creó ya asignado, desde su creación.
         started_at = min(
-            (_utc(event.created_at) for event in ticket.events),
-            default=now,
+            (_utc(event.created_at) for event in ticket.events if event.event_type == "ASSIGNED"),
+            default=min((_utc(event.created_at) for event in ticket.events), default=now),
         )
-        db.add(
-            SlaRecord(
-                id=record_id,
-                item_type="TICKET",
-                item_id=ticket.id,
-                policy_key=ticket.priority,
-                target_minutes=minutes,
-                started_at=started_at,
-                due_at=started_at + timedelta(minutes=minutes),
-            )
-        )
+        db.add(_ticket_sla_record(ticket, started_at))
         created = True
 
     for incident in incidents:
@@ -1030,6 +1043,9 @@ async def assign_ticket(ticket_id: str, body: AssignBody, user: User = Depends(c
     if not await db.get(User, body.assignee_id):
         raise HTTPException(404, "Usuario no encontrado.")
     ticket.assignee_id = body.assignee_id
+    # Primera entrega a un desarrollador: aquí empieza a correr el SLA.
+    if await db.get(SlaRecord, f"TICKET:{ticket.id}") is None:
+        db.add(_ticket_sla_record(ticket, datetime.now(timezone.utc)))
     await _add_ticket_event(db, ticket, user, "ASSIGNED", body.comment)
     await _notify(db, body.assignee_id, "TICKET_ASSIGNED", f"Se te asignó el ticket #{ticket.number}.", ticket_id=ticket.id)
     await db.commit()
@@ -1128,19 +1144,9 @@ async def create_ticket(body: CreateTicketBody, user: User = Depends(current_use
     )
     db.add(ticket)
     await db.flush()
-    started_at = datetime.now(timezone.utc)
-    target_minutes = _sla_target("TICKET", ticket.priority)
-    db.add(
-        SlaRecord(
-            id=f"TICKET:{ticket.id}",
-            item_type="TICKET",
-            item_id=ticket.id,
-            policy_key=ticket.priority,
-            target_minutes=target_minutes,
-            started_at=started_at,
-            due_at=started_at + timedelta(minutes=target_minutes),
-        )
-    )
+    # El SLA solo empieza si el ticket ya se entrega a un desarrollador.
+    if body.assignee_id:
+        db.add(_ticket_sla_record(ticket, datetime.now(timezone.utc)))
     await _add_ticket_event(db, ticket, user, "CREATED")
     await _notify(db, body.assignee_id, "TICKET_ASSIGNED", f"Se te asignó el ticket #{ticket.number}.", ticket_id=ticket.id)
     await db.commit()

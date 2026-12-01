@@ -159,6 +159,8 @@ class S {
     'sla_overdue': 'Vencido hace {time}',
     'sla_finished': 'SLA finalizado',
     'sla_escalated': 'Escalamiento automático enviado',
+    'sla_waiting': 'Empieza a contar cuando se asigne a un desarrollador',
+    'sla_priority_hint': 'Tiempo objetivo: {time}. Empieza a contar cuando se asigna a un desarrollador.',
     'notifications': 'Notificaciones',
     'mark_all': 'Marcar todas como leídas',
     'no_notifs':
@@ -324,6 +326,8 @@ class S {
     'sla_overdue': 'Overdue by {time}',
     'sla_finished': 'SLA finished',
     'sla_escalated': 'Automatic escalation sent',
+    'sla_waiting': 'Starts counting once assigned to a developer',
+    'sla_priority_hint': 'Target time: {time}. Starts counting once assigned to a developer.',
     'notifications': 'Notifications',
     'mark_all': 'Mark all as read',
     'no_notifs':
@@ -492,6 +496,8 @@ class S {
     'sla_overdue': 'En retard de {time}',
     'sla_finished': 'SLA terminé',
     'sla_escalated': 'Escalade automatique envoyée',
+    'sla_waiting': 'Commence à compter une fois assigné à un développeur',
+    'sla_priority_hint': 'Temps cible : {time}. Commence à compter une fois assigné à un développeur.',
     'notifications': 'Notifications',
     'mark_all': 'Tout marquer comme lu',
     'no_notifs':

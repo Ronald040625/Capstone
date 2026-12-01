@@ -371,7 +371,13 @@ Future<void> showNewTicketSheet(BuildContext context, WidgetRef ref,
           const SizedBox(height: 8),
           DropdownButtonFormField<TicketPriority>(
             initialValue: priority,
-            decoration: InputDecoration(labelText: s('priority')),
+            decoration: InputDecoration(
+              labelText: s('priority'),
+              // El tiempo SLA depende de la prioridad y empieza al asignar.
+              helperText: s('sla_priority_hint').replaceFirst(
+                  '{time}', slaDuration(ticketSlaMinutes(priority) * 60)),
+              helperMaxLines: 2,
+            ),
             items: [
               for (final p in TicketPriority.values)
                 DropdownMenuItem(value: p, child: Text(s('p_${p.wire}'))),

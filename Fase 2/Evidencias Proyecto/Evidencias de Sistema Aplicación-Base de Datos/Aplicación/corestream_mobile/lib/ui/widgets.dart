@@ -230,20 +230,74 @@ class CsCard extends StatelessWidget {
   }
 }
 
+/// Duración legible para el SLA: "8 h", "24 h", "3 d 2 h", "15 min".
+String slaDuration(int seconds) {
+  final value = seconds.abs();
+  final days = value ~/ 86400;
+  final hours = (value % 86400) ~/ 3600;
+  final minutes = (value % 3600) ~/ 60;
+  final totalHours = value ~/ 3600;
+  // Tiempos exactos se muestran en horas: "8 h", "24 h", "48 h".
+  if (minutes == 0 && totalHours > 0 && totalHours <= 48) return '$totalHours h';
+  if (days > 0) return '$days d $hours h';
+  if (hours > 0) return '$hours h $minutes min';
+  return '${minutes.clamp(1, 59)} min';
+}
+
+/// Ticket sin desarrollador: muestra el objetivo según la prioridad y avisa
+/// que el tiempo empieza a correr cuando se asigne.
+class SlaPendingCard extends ConsumerWidget {
+  const SlaPendingCard({super.key, required this.priority});
+
+  final TicketPriority priority;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final c = cs(context);
+    final s = ref.watch(stringsProvider);
+    final target = slaDuration(ticketSlaMinutes(priority) * 60);
+    return CsCard(
+      child: Row(
+        children: [
+          Container(
+            width: 38,
+            height: 38,
+            decoration: BoxDecoration(
+              color: c.mut.withValues(alpha: .12),
+              shape: BoxShape.circle,
+            ),
+            child: Icon(Icons.hourglass_empty, color: c.mut, size: 20),
+          ),
+          const SizedBox(width: 11),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  s('sla_target').replaceFirst('{time}', target),
+                  style: const TextStyle(fontSize: 12.5),
+                ),
+                const SizedBox(height: 2),
+                Text(s('sla_waiting'),
+                    style: TextStyle(
+                        color: c.mut,
+                        fontSize: 13,
+                        fontWeight: FontWeight.w700)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 class SlaCard extends ConsumerWidget {
   const SlaCard({super.key, required this.sla});
 
   final SlaInfo sla;
 
-  String _duration(int seconds) {
-    final value = seconds.abs();
-    final days = value ~/ 86400;
-    final hours = (value % 86400) ~/ 3600;
-    final minutes = (value % 3600) ~/ 60;
-    if (days > 0) return '$days d $hours h';
-    if (hours > 0) return '$hours h $minutes min';
-    return '${minutes.clamp(1, 59)} min';
-  }
+  String _duration(int seconds) => slaDuration(seconds);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {

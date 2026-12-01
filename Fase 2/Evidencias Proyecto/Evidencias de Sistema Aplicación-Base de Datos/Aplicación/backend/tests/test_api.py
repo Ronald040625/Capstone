@@ -224,3 +224,32 @@ def test_ticket_con_cliente_opcional():
         detail = client.get(f"/mobile/tickets/{con_cliente.json()['id']}/detail", headers=leader).json()["ticket"]
         assert detail["client_name"] == "María Pérez"
         assert detail["client_contact"] == "maria@correo.cl"
+
+
+def test_sla_del_ticket_empieza_al_asignar():
+    """El tiempo SLA de un ticket corre desde que se entrega a un desarrollador."""
+    with TestClient(app) as client:
+        leader = headers(login(client, "u-leader"))
+        board = client.get("/mobile/applications/p-mobile/board", headers=leader).json()
+        epic_id = board["epics"][0]["id"]
+
+        # Sin desarrollador: todavía no hay SLA.
+        created = client.post("/tickets/", headers=leader, json={"epic_id": epic_id, "title": "Sin asignar aún", "priority": "HIGH"})
+        ticket_id = created.json()["id"]
+        detail = client.get(f"/mobile/tickets/{ticket_id}/detail", headers=leader).json()["ticket"]
+        assert detail["sla"] is None
+
+        # Al asignarlo empieza a correr con el tiempo de su prioridad (HIGH = 8 h).
+        assigned = client.post(f"/tickets/{ticket_id}/assign", headers=leader, json={"assignee_id": "u-diego"})
+        assert assigned.status_code == 200
+        sla = client.get(f"/mobile/tickets/{ticket_id}/detail", headers=leader).json()["ticket"]["sla"]
+        assert sla["target_minutes"] == 480
+        assert sla["active"] is True
+        assert 479 * 60 <= sla["remaining_seconds"] <= 480 * 60
+
+        # Creado con desarrollador: el SLA empieza de inmediato (URGENT = 4 h).
+        urgent = client.post(
+            "/tickets/", headers=leader, json={"epic_id": epic_id, "title": "Urgente asignado", "priority": "URGENT", "assignee_id": "u-diego"}
+        )
+        sla = client.get(f"/mobile/tickets/{urgent.json()['id']}/detail", headers=leader).json()["ticket"]["sla"]
+        assert sla["target_minutes"] == 240

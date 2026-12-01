@@ -82,6 +82,9 @@ class _TicketDetailBody extends ConsumerWidget {
         if (t.sla != null) ...[
           SlaCard(sla: t.sla!),
           const SizedBox(height: 12),
+        ] else if (t.status != TicketStatus.done) ...[
+          SlaPendingCard(priority: t.priority),
+          const SizedBox(height: 12),
         ],
 
         if (t.status == TicketStatus.inProgress ||
