@@ -2,7 +2,7 @@ import os
 from pathlib import Path
 from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
-from sqlalchemy import event
+from sqlalchemy import event, inspect, text
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.orm import DeclarativeBase
 
@@ -56,6 +56,29 @@ async def get_db():
         yield session
 
 
+# Columnas nuevas en tablas que ya existen (por ejemplo en Neon). create_all
+# no agrega columnas a una tabla existente, así que se agregan aquí sin borrar
+# datos. Ambas son opcionales (pueden quedar vacías).
+_NEW_COLUMNS = {
+    "tickets": {
+        "client_name": "VARCHAR(160)",
+        "client_contact": "VARCHAR(160)",
+    },
+}
+
+
+def _add_missing_columns(connection) -> None:
+    inspector = inspect(connection)
+    for table, columns in _NEW_COLUMNS.items():
+        if not inspector.has_table(table):
+            continue
+        existing = {column["name"] for column in inspector.get_columns(table)}
+        for name, sql_type in columns.items():
+            if name not in existing:
+                connection.execute(text(f"ALTER TABLE {table} ADD COLUMN {name} {sql_type}"))
+
+
 async def create_tables() -> None:
     async with engine.begin() as connection:
         await connection.run_sync(Base.metadata.create_all)
+        await connection.run_sync(_add_missing_columns)

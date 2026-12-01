@@ -105,6 +105,29 @@ class _TicketDetailBody extends ConsumerWidget {
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
           child: Column(
             children: [
+              // El cliente que envió el reporte (opcional).
+              _Kv(
+                s('client'),
+                trailing: Flexible(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      Text(
+                          t.clientName != null && t.clientName!.isNotEmpty
+                              ? t.clientName!
+                              : s('no_client'),
+                          textAlign: TextAlign.end,
+                          style: TextStyle(
+                              fontWeight: FontWeight.w600,
+                              color: t.clientName == null ? c.faint : c.ink)),
+                      if (t.clientContact != null &&
+                          t.clientContact!.isNotEmpty)
+                        Text(t.clientContact!,
+                            style: TextStyle(fontSize: 11, color: c.faint)),
+                    ],
+                  ),
+                ),
+              ),
               _Kv(
                 s('assignee'),
                 trailing: Row(

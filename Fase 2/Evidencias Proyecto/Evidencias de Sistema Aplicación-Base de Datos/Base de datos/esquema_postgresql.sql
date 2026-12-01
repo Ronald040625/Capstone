@@ -145,6 +145,8 @@ CREATE TABLE tickets (
 	due_date TIMESTAMP WITH TIME ZONE,
 	completed_at TIMESTAMP WITH TIME ZONE,
 	pr_link VARCHAR(500),
+	client_name VARCHAR(160),
+	client_contact VARCHAR(160),
 	PRIMARY KEY (id),
 	FOREIGN KEY(epic_id) REFERENCES epics (id),
 	FOREIGN KEY(assignee_id) REFERENCES users (id),

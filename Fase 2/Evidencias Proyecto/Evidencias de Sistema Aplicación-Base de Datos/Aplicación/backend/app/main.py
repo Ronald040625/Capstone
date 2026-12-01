@@ -96,6 +96,9 @@ class CreateTicketBody(BaseModel):
     title: str
     priority: str = "MEDIUM"
     assignee_id: str | None = None
+    # Quién envió el reporte (el cliente al que se está ayudando). Opcional.
+    client_name: str | None = None
+    client_contact: str | None = None
 
 
 class MarkReadBody(BaseModel):
@@ -455,6 +458,8 @@ def _ticket_summary(ticket: Ticket) -> dict:
         "status": ticket.status,
         "priority": ticket.priority,
         "assignee_id": ticket.assignee_id,
+        "client_name": ticket.client_name,
+        "client_contact": ticket.client_contact,
         "due_date": _iso(ticket.due_date),
         "subtasks_done": sum(1 for subtask in ticket.subtasks if subtask.is_completed),
         "subtasks_total": len(ticket.subtasks),
@@ -1105,6 +1110,9 @@ async def create_ticket(body: CreateTicketBody, user: User = Depends(current_use
     _require_lead(user)
     if not await db.get(Epic, body.epic_id):
         raise HTTPException(404, "Épica no encontrada.")
+    # El cliente es opcional: si viene vacío se guarda como "sin cliente".
+    client_name = (body.client_name or "").strip() or None
+    client_contact = (body.client_contact or "").strip() or None
     number = (await db.scalar(select(func.max(Ticket.number)))) or 100
     ticket = Ticket(
         id=_id(),
@@ -1115,6 +1123,8 @@ async def create_ticket(body: CreateTicketBody, user: User = Depends(current_use
         priority=body.priority,
         assignee_id=body.assignee_id,
         created_by_id=user.id,
+        client_name=client_name,
+        client_contact=client_contact,
     )
     db.add(ticket)
     await db.flush()

@@ -171,6 +171,8 @@ abstract class CoreStreamRepository {
     required String title,
     required TicketPriority priority,
     String? assigneeId,
+    String? clientName,
+    String? clientContact,
   });
 
   // --- acciones de incidencias ---

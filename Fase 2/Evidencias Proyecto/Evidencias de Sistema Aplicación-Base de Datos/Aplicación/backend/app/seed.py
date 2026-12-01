@@ -79,6 +79,8 @@ async def seed_database(db: AsyncSession) -> None:
     tickets = [
         Ticket(
             id="t-auth",
+            client_name="Clínica Los Andes",
+            client_contact="soporte@clinicalosandes.cl",
             number=101,
             epic_id="e-auth",
             title="Renovar sesión del usuario",
@@ -91,6 +93,8 @@ async def seed_database(db: AsyncSession) -> None:
         ),
         Ticket(
             id="t-pay",
+            client_name="Tienda Austral",
+            client_contact="+56 9 1234 5678",
             number=102,
             epic_id="e-pay",
             title="Validar respuesta del proveedor",
@@ -103,6 +107,7 @@ async def seed_database(db: AsyncSession) -> None:
         ),
         Ticket(
             id="t-ui",
+            client_name="Alloxentric",
             number=103,
             epic_id="e-app",
             title="Completar vista de incidencias",
@@ -116,6 +121,7 @@ async def seed_database(db: AsyncSession) -> None:
         ),
         Ticket(
             id="t-workload",
+            client_name="Alloxentric",
             number=104,
             epic_id="e-app",
             title="Mostrar carga del equipo",

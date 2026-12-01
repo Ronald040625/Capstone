@@ -329,6 +329,8 @@ Future<void> showNewTicketSheet(BuildContext context, WidgetRef ref,
     {required Epic epic}) {
   final s = ref.read(stringsProvider);
   final controller = TextEditingController();
+  final clientController = TextEditingController();
+  final contactController = TextEditingController();
   var priority = TicketPriority.medium;
   String? picked;
   String? error;
@@ -347,6 +349,24 @@ Future<void> showNewTicketSheet(BuildContext context, WidgetRef ref,
             maxLength: 120,
             decoration:
                 InputDecoration(labelText: s('nt_title'), errorText: error),
+          ),
+          // Trazabilidad: quién envió el reporte (el cliente).
+          TextField(
+            controller: clientController,
+            maxLength: 160,
+            decoration: InputDecoration(
+              labelText: '${s('client_name_label')} (${s('optional')})',
+              hintText: s('client_name_hint'),
+              prefixIcon: const Icon(Icons.business_outlined),
+            ),
+          ),
+          TextField(
+            controller: contactController,
+            maxLength: 160,
+            decoration: InputDecoration(
+              labelText: '${s('client_contact_label')} (${s('optional')})',
+              prefixIcon: const Icon(Icons.alternate_email),
+            ),
           ),
           const SizedBox(height: 8),
           DropdownButtonFormField<TicketPriority>(
@@ -376,15 +396,18 @@ Future<void> showNewTicketSheet(BuildContext context, WidgetRef ref,
             label: Text(s('save')),
             onPressed: () async {
               final title = controller.text.trim();
-              if (title.length < 5) {
-                setState(() => error = s('nt_short'));
-                return;
-              }
+              final client = clientController.text.trim();
+              setState(() {
+                error = title.length < 5 ? s('nt_short') : null;
+              });
+              if (error != null) return;
               await ref.read(repositoryProvider).createTicket(
                     epicId: epic.id,
                     title: title,
                     priority: priority,
                     assigneeId: picked,
+                    clientName: client.isEmpty ? null : client,
+                    clientContact: contactController.text.trim(),
                   );
               if (ctx.mounted) Navigator.pop(ctx);
             },

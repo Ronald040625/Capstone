@@ -201,3 +201,26 @@ def test_database_and_main_flows():
         )
         assert refresh.status_code == 401
         assert client.get("/auth/me", headers=diego_headers).status_code == 401
+
+
+def test_ticket_con_cliente_opcional():
+    """Al crear un ticket, el cliente que envió el reporte es opcional."""
+    with TestClient(app) as client:
+        leader = headers(login(client, "u-leader"))
+        board = client.get("/mobile/applications/p-mobile/board", headers=leader).json()
+        epic_id = board["epics"][0]["id"]
+
+        sin_cliente = client.post("/tickets/", headers=leader, json={"epic_id": epic_id, "title": "Ticket sin cliente"})
+        assert sin_cliente.status_code == 200
+        detail = client.get(f"/mobile/tickets/{sin_cliente.json()['id']}/detail", headers=leader).json()["ticket"]
+        assert detail["client_name"] is None
+
+        con_cliente = client.post(
+            "/tickets/",
+            headers=leader,
+            json={"epic_id": epic_id, "title": "Error al pagar", "client_name": " María Pérez ", "client_contact": "maria@correo.cl"},
+        )
+        assert con_cliente.status_code == 200
+        detail = client.get(f"/mobile/tickets/{con_cliente.json()['id']}/detail", headers=leader).json()["ticket"]
+        assert detail["client_name"] == "María Pérez"
+        assert detail["client_contact"] == "maria@correo.cl"

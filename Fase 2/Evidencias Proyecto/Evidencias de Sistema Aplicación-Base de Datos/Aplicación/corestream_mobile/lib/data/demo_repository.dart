@@ -883,9 +883,13 @@ class DemoRepository implements CoreStreamRepository {
     required String title,
     required TicketPriority priority,
     String? assigneeId,
+    String? clientName,
+    String? clientContact,
   }) async {
     final me = _current!;
     final t = Ticket(
+      clientName: clientName,
+      clientContact: clientContact,
       id: _nid(),
       number: ++_ticketNum,
       epicId: epicId,

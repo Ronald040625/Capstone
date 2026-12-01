@@ -115,6 +115,8 @@ class ApiRepository implements CoreStreamRepository {
           ? DateTime.tryParse(j['due_date'] as String)
           : null,
       sla: _parseSla(j['sla']),
+      clientName: j['client_name'] as String?,
+      clientContact: j['client_contact'] as String?,
       subtasks: [
         for (var k = 0; k < ((j['subtasks_done'] ?? 0) as int); k++)
           Subtask(id: 'done-$k', title: '', done: true),
@@ -431,6 +433,8 @@ class ApiRepository implements CoreStreamRepository {
           (timer['is_running'] ?? false) as bool ? DateTime.now() : null,
       prLink: tj['pr_link'] as String?,
       sla: _parseSla(tj['sla']),
+      clientName: tj['client_name'] as String?,
+      clientContact: tj['client_contact'] as String?,
       subtasks: [
         for (final s in (j['subtasks'] ?? []) as List)
           Subtask(
@@ -717,12 +721,18 @@ class ApiRepository implements CoreStreamRepository {
     required String title,
     required TicketPriority priority,
     String? assigneeId,
+    String? clientName,
+    String? clientContact,
   }) =>
       _act(() => _dio.post('/tickets/', data: {
             'title': title,
             'epic_id': epicId,
             'priority': priority.wire,
             if (assigneeId != null) 'assignee_id': assigneeId,
+            if (clientName != null && clientName.isNotEmpty)
+              'client_name': clientName,
+            if (clientContact != null && clientContact.isNotEmpty)
+              'client_contact': clientContact,
           }));
 
   @override

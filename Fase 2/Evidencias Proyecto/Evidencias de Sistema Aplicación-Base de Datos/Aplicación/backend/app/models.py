@@ -60,6 +60,9 @@ class Ticket(Base):
     due_date: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     pr_link: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    # Trazabilidad: el cliente (persona o empresa) que envió el reporte.
+    client_name: Mapped[str | None] = mapped_column(String(160), nullable=True)
+    client_contact: Mapped[str | None] = mapped_column(String(160), nullable=True)
 
     epic: Mapped[Epic] = relationship(back_populates="tickets")
     subtasks: Mapped[list[Subtask]] = relationship(back_populates="ticket", cascade="all, delete-orphan")

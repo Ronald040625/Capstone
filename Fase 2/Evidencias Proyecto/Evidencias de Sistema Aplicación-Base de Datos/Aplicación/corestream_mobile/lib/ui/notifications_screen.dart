@@ -105,5 +105,6 @@ class NotificationsScreen extends ConsumerWidget {
         NotificationKind.completion => s('n_COMPLETION'),
         NotificationKind.incident => s('n_INCIDENT'),
         NotificationKind.system => s('n_SYSTEM'),
+        NotificationKind.slaEscalation => s('n_SLA'),
       };
 }

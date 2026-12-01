@@ -100,9 +100,12 @@ Future<void> showSettingsSheet(BuildContext context, WidgetRef ref) {
             style: OutlinedButton.styleFrom(foregroundColor: c.red),
             icon: const Icon(Icons.logout),
             label: Text(s('logout')),
-            onPressed: () {
+            onPressed: () async {
+              // Se toma el notifier ANTES de cerrar la hoja: al hacer pop,
+              // el `ref` de este Consumer se destruye y el logout no corría.
+              final auth = ref.read(authProvider.notifier);
               Navigator.pop(ctx);
-              ref.read(authProvider.notifier).logout();
+              await auth.logout();
             },
           ),
         ],

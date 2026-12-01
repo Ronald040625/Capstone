@@ -443,6 +443,22 @@ class TicketRow extends ConsumerWidget {
                         fontSize: 13.5,
                         fontWeight: FontWeight.w600,
                         height: 1.3)),
+                // Trazabilidad: quién envió el reporte.
+                const SizedBox(height: 3),
+                Row(children: [
+                  Icon(Icons.business_outlined, size: 13, color: c.mut),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      ticket.clientName != null && ticket.clientName!.isNotEmpty
+                          ? '${s('requested_by')}: ${ticket.clientName}'
+                          : s('no_client'),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(fontSize: 11.5, color: c.mut),
+                    ),
+                  ),
+                ]),
                 const SizedBox(height: 6),
                 Wrap(
                   spacing: 7,
@@ -576,6 +592,7 @@ String _kindWire(NotificationKind k) => switch (k) {
       NotificationKind.completion => 'COMPLETION',
       NotificationKind.incident => 'INCIDENT',
       NotificationKind.system => 'SYSTEM',
+      NotificationKind.slaEscalation => 'SLA',
     };
 
 class NotificationIcon extends StatelessWidget {
@@ -594,6 +611,7 @@ class NotificationIcon extends StatelessWidget {
       NotificationKind.completion => (Icons.check_circle_outline, c.green),
       NotificationKind.incident => (Icons.warning_amber_outlined, c.red),
       NotificationKind.system => (Icons.add_circle_outline, c.acc),
+      NotificationKind.slaEscalation => (Icons.timer_off_outlined, c.red),
     };
     return Container(
       width: size,

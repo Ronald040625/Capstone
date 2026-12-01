@@ -38,7 +38,10 @@ enum NotificationKind {
   redirect,
   completion,
   system,
-  incident
+  incident,
+
+  /// Aviso al líder: una incidencia o ticket superó su SLA (escalamiento).
+  slaEscalation
 }
 
 // Conversión wire-format (API) <-> enum. Los nombres del backend van en
@@ -137,6 +140,7 @@ extension NotificationKindWire on NotificationKind {
         'INCIDENT_REPORTED' ||
         'INCIDENT_ASSIGNED' =>
           NotificationKind.incident,
+        'SLA_ESCALATION' => NotificationKind.slaEscalation,
         _ => NotificationKind.system,
       };
 }
@@ -264,6 +268,8 @@ class Ticket {
     this.runningSince,
     this.prLink,
     this.sla,
+    this.clientName,
+    this.clientContact,
     List<Subtask>? subtasks,
     List<TicketEvent>? events,
   })  : subtasks = subtasks ?? [],
@@ -287,6 +293,10 @@ class Ticket {
   DateTime? runningSince;
   String? prLink;
   SlaInfo? sla;
+
+  /// Trazabilidad: cliente (persona o empresa) que envió el reporte.
+  String? clientName;
+  String? clientContact;
   final List<Subtask> subtasks;
   final List<TicketEvent> events;
 
